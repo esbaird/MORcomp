@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Improvement Proposal — MOR Wealth Management</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --page-bg: #f4f2ee;
+    --surface: #ffffff;
+    --border: #d8d4cc;
+    --border-light: #e8e4de;
+    --accent: #1a1a1a;
+    --accent-gold: #b8914a;
+    --accent-gold-bg: #fdf6ec;
+    --text: #1a1a1a;
+    --text-muted: #555550;
+    --text-light: #888880;
+    --header-bg: #1e1e1e;
+    --header-text: #f0ece4;
+    --mor-col: #fdf6ec;
+    --mor-col-border: #d4a84b;
+    --yes-color: #2a7a4a;
+    --no-color: #c0392b;
+    --partial-color: #c07a18;
+    --cat-bg: #f0ece4;
+    --score-bg: #1e1e1e;
+    --score-text: #f0ece4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── DOCUMENT WRAPPER ── */
+  .doc {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--surface);
+    box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 48px 56px 40px;
+    border-bottom: 3px solid var(--accent-gold);
+  }
+  .doc-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .doc-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--header-text);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .doc-subtitle {
+    font-size: 15px;
+    color: #a09890;
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+  .doc-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+    border-top: 1px solid #333;
+  }
+  .meta-pair { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #686460;
+    font-weight: 500;
+  }
+  .meta-val { font-size: 13px; color: #c8c0b8; }
+
+  /* ── LEGEND & FILTER BAR ── */
+  .controls {
+    padding: 20px 56px;
+    background: var(--cat-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 13px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .filter-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .filter-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+  .filter-btn.active {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: white;
+  }
+
+  /* ── SCORE SUMMARY STRIP ── */
+  .score-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 2px solid var(--border);
+  }
+  .score-block {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .score-block:last-child { border-right: none; }
+  .score-block.mor-block {
+    background: var(--accent-gold-bg);
+    border-right: 2px solid var(--mor-col-border);
+    border-left: 2px solid var(--mor-col-border);
+  }
+  .sb-firm { font-size: 12px; font-weight: 600; color: var(--text); }
+  .sb-role { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-light); margin-bottom: 4px; }
+  .sb-score-row { display: flex; align-items: baseline; gap: 4px; }
+  .sb-score { font-size: 26px; font-weight: 700; color: var(--accent-gold); line-height: 1; }
+  .sb-denom { font-size: 13px; color: var(--text-light); }
+  .sb-bar-track {
+    height: 5px;
+    background: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .sb-bar-fill { height: 100%; border-radius: 3px; background: var(--accent-gold); }
+  .sb-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .sb-tag {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #e8e4de;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .sb-tag.bcorp { background: #e8f4ee; color: #2a6a4a; }
+  .sb-tag.no-bcorp { background: #fdf0ee; color: #aa3020; }
+  .sb-tag.philly { background: #eef2f8; color: #3050a0; }
+
+  /* ── NOTE ── */
+  .table-note {
+    padding: 12px 56px;
+    background: #fafaf8;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* ── MAIN TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    padding: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+    font-size: 13px;
+  }
+
+  /* Column header */
+  thead th {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 14px 14px 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    border-right: 1px solid #333;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  thead th:first-child {
+    text-align: left;
+    padding-left: 56px;
+    width: 240px;
+    min-width: 240px;
+    border-right: 2px solid #444;
+  }
+  thead th.mor-th {
+    background: #2c2510;
+    color: #f0d080;
+    border-right: 2px solid var(--accent-gold);
+    border-left: 2px solid var(--accent-gold);
+  }
+  .th-firm { font-size: 13px; font-weight: 700; display: block; }
+  .th-role { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #888; margin-top: 2px; display: block; }
+  thead th.mor-th .th-role { color: #b89040; }
+
+  /* Category rows */
+  tr.cat-row td {
+    background: var(--cat-bg);
+    padding: 10px 14px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-top: 2px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  tr.cat-row td:first-child { padding-left: 56px; }
+  tr.cat-row td.mor-cat { background: #f5efe0; }
+
+  /* Feature rows */
+  tr.feat-row td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+    text-align: center;
+  }
+  tr.feat-row td:first-child {
+    text-align: left;
+    padding-left: 56px;
+    border-right: 2px solid var(--border);
+  }
+  tr.feat-row:hover td { background: #fafaf6; }
+  tr.feat-row:hover td.mor-cell { background: #fdf0d8; }
+  .feat-name { font-weight: 500; color: var(--text); font-size: 13px; }
+  .feat-sub { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+
+  /* MOR column highlight */
+  td.mor-cell {
+    background: var(--mor-col);
+    border-right: 2px solid var(--mor-col-border);
+    border-left: 2px solid var(--mor-col-border);
+  }
+  th.mor-th { border-right: 2px solid var(--accent-gold) !important; }
+
+  /* Status icons */
+  .icon { font-size: 16px; line-height: 1; }
+  .icon-yes { color: var(--yes-color); }
+  .icon-no { color: var(--no-color); }
+  .icon-partial { color: var(--partial-color); }
+  .icon-note { font-size: 11px; color: var(--text-light); display: block; margin-top: 2px; }
+
+  /* Score row */
+  tr.score-row td {
+    background: var(--score-bg);
+    color: var(--score-text);
+    padding: 12px 14px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 18px;
+    border-right: 1px solid #333;
+    border-top: 2px solid #444;
+  }
+  tr.score-row td:first-child {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #888;
+    text-align: left;
+    padding-left: 56px;
+    border-right: 2px solid #444;
+  }
+  tr.score-row td.mor-score {
+    background: #2c2510;
+    color: var(--accent-gold);
+    border-left: 2px solid var(--accent-gold);
+    border-right: 2px solid var(--accent-gold);
+  }
+
+  /* ── GAPS SECTION ── */
+  .gaps-section {
+    padding: 48px 56px;
+    background: var(--cat-bg);
+    border-top: 2px solid var(--border);
+  }
+  .gaps-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .gaps-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .gaps-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .gaps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .gap-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent-gold);
+    padding: 24px 28px;
+    border-radius: 2px;
+  }
+  .gap-card-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 6px;
+  }
+  .gap-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .gap-card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+  .gap-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .gap-list li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .gap-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    background: var(--header-bg);
+    color: #686460;
+    padding: 20px 56px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── HIDDEN ROWS (filter) ── */
+  tr.feat-row.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="doc">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-eyebrow">Tribal Mischief — Competitive Intelligence · April 2026</div>
+    <div class="doc-title">Website Improvement Proposal — MOR Wealth Management</div>
+    <div class="doc-subtitle">Competitive Feature Matrix · 5 Firms Benchmarked</div>
+    <div class="doc-meta">
+      <div class="meta-pair"><span class="meta-label">Subject</span><span class="meta-val">MOR Wealth Management, LLC — Philadelphia, PA</span></div>
+      <div class="meta-pair"><span class="meta-label">Firm Type</span><span class="meta-val">Independent RIA · B-Corp Certified · ESG/SRI Focus</span></div>
+      <div class="meta-pair"><span class="meta-label">Peers</span><span class="meta-val">Brighton Jones · Veris · Wescott · Sage Financial</span></div>
+      <div class="meta-pair"><span class="meta-label">Engagement Pillars</span><span class="meta-val">Automation · Asset Capture · Brand · Website</span></div>
+    </div>
+  </div>
+
+  <!-- LEGEND & FILTERS -->
+  <div class="controls">
+    <div class="legend">
+      <strong style="font-size:12px;color:#555;letter-spacing:0.05em;text-transform:uppercase;">Key:</strong>
+      <span class="legend-item">✅ &nbsp;Feature Present</span>
+      <span class="legend-item">⚪ &nbsp;Partial / Basic</span>
+      <span class="legend-item">❌ &nbsp;Not Present</span>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-btn active" onclick="filterTable('all')">All Features</button>
+      <button class="filter-btn" onclick="filterTable('platform')">Platform &amp; Tech</button>
+      <button class="filter-btn" onclick="filterTable('brand')">Brand &amp; Design</button>
+      <button class="filter-btn" onclick="filterTable('content')">Content &amp; SEO</button>
+      <button class="filter-btn" onclick="filterTable('social')">Social Media</button>
+      <button class="filter-btn" onclick="filterTable('automation')">Lead Gen &amp; Automation</button>
+      <button class="filter-btn" onclick="filterTable('esg')">ESG &amp; Values</button>
+      <button class="filter-btn" onclick="filterTable('gap')">MOR Gaps Only</button>
+    </div>
+  </div>
+
+  <!-- SCORE SUMMARY STRIP -->
+  <div class="score-strip">
+    <div class="score-block mor-block">
+      <div class="sb-role">Subject</div>
+      <div class="sb-firm">MOR Wealth Management</div>
+      <div class="sb-score-row"><span class="sb-score">12</span><span class="sb-denom">&thinsp;/ 33</span></div>
+      <div class="sb-bar-track"><div class="sb-bar-fill" style="width:36%"></div></div>
+      <div class="sb-tags">
+        <span class="sb-tag bcorp">B-Corp ✓</span>
+        <span class="sb-tag philly">Philadelphia HQ</span>
+      </div>
+    </div>
+    <div class="score-block">
+      <div class="sb-role">Competitor — National</div>
+      <div class="sb-firm">Brighton Jones</div>
+      <div class="sb-score-row"><span class="sb-score" style="color:#2a7a4a">29</span><span class="sb-denom">&thinsp;/ 33</span></div>
+      <div class="sb-bar-track"><div class="sb-bar-fill" style="width:88%;background:#2a7a4a"></div></div>
+      <div class="sb-tags">
+        <span class="sb-tag bcorp">B-Corp ✓</span>
+        <span class="sb-tag" style="background:#f0ecf8;color:#5040a0">$26B AUM</span>
+      </div>
+    </div>
+    <div class="score-block">
+      <div class="sb-role">Competitor — Philadelphia</div>
+      <div class="sb-firm">Veris Wealth Partners</div>
+      <div class="sb-score-row"><span class="sb-score" style="color:#5040a0">27</span><span class="sb-denom">&thinsp;/ 33</span></div>
+      <div class="sb-bar-track"><div class="sb-bar-fill" style="width:82%;background:#5040a0"></div></div>
+      <div class="sb-tags">
+        <span class="sb-tag bcorp">B-Corp ✓</span>
+        <span class="sb-tag philly">Philly Office</span>
+      </div>
+    </div>
+    <div class="score-block">
+      <div class="sb-role">Competitor — Local</div>
+      <div class="sb-firm">Wescott Financial</div>
+      <div class="sb-score-row"><span class="sb-score" style="color:#3070a0">24</span><span class="sb-denom">&thinsp;/ 33</span></div>
+      <div class="sb-bar-track"><div class="sb-bar-fill" style="width:73%;background:#3070a0"></div></div>
+      <div class="sb-tags">
+        <span class="sb-tag bcorp">B-Corp ✓</span>
+        <span class="sb-tag philly">Philadelphia Area</span>
+      </div>
+    </div>
+    <div class="score-block">
+      <div class="sb-role">Competitor — Local</div>
+      <div class="sb-firm">Sage Financial Group</div>
+      <div class="sb-score-row"><span class="sb-score" style="color:#888">14</span><span class="sb-denom">&thinsp;/ 33</span></div>
+      <div class="sb-bar-track"><div class="sb-bar-fill" style="width:42%;background:#888"></div></div>
+      <div class="sb-tags">
+        <span class="sb-tag no-bcorp">No B-Corp</span>
+        <span class="sb-tag philly">W. Conshohocken</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-note">
+    * Score = features present out of 33 total. Partial (⚪) counts as 0.5. MOR score reflects current live website as of April 2026.
+  </div>
+
+  <!-- MAIN TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="mor-th"><span class="th-firm">MOR Wealth</span><span class="th-role">Subject</span></th>
+          <th><span class="th-firm">Brighton Jones</span><span class="th-role">National Benchmark</span></th>
+          <th><span class="th-firm">Veris</span><span class="th-role">Philadelphia</span></th>
+          <th><span class="th-firm">Wescott</span><span class="th-role">Local</span></th>
+          <th><span class="th-firm">Sage Financial</span><span class="th-role">Local</span></th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- PLATFORM & TECHNOLOGY -->
+        <tr class="cat-row" data-cat="platform">
+          <td colspan="6">Platform &amp; Technology</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="platform" data-gap="yes">
+          <td><div class="feat-name">CMS / Website Platform</div><div class="feat-sub">Build technology and flexibility</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Wix — consumer grade</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">WordPress custom</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">WordPress custom</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">WordPress custom</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">WordPress standard</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="platform" data-gap="yes">
+          <td><div class="feat-name">Page Speed &amp; Performance</div><div class="feat-sub">Load time, Core Web Vitals</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Slow (Wix overhead)</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="platform" data-gap="yes">
+          <td><div class="feat-name">SEO Architecture</div><div class="feat-sub">Schema markup, meta tags, structured data</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Minimal / none</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="platform" data-gap="yes">
+          <td><div class="feat-name">Mobile Optimization</div><div class="feat-sub">Responsive across all devices</div></td>
+          <td class="mor-cell"><span class="icon">⚪</span><span class="icon-note">Basic Wix default</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="platform" data-gap="yes">
+          <td><div class="feat-name">Active Maintenance / Current Design</div><div class="feat-sub">Evidence of ongoing updates</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">© 2019 — 7 years old</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+        </tr>
+
+        <!-- BRAND & DESIGN -->
+        <tr class="cat-row" data-cat="brand">
+          <td colspan="6">Brand &amp; Design</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Professional Team Photography</div><div class="feat-sub">Custom, coordinated staff imagery</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Extensive custom</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">Stock imagery</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Video Content</div><div class="feat-sub">Homepage hero, founder story, or series</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Hero + video series</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Defined Brand System</div><div class="feat-sub">Consistent color, typography, layout</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">No visible system</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Trademarked brand</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Life-Minded Wealth®</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Ownable Brand Tagline</div><div class="feat-sub">Memorable, differentiated positioning</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">"Live a Richer Life"</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">100% Impact since day 1</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">"Life-Minded Wealth®"</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">"Built on Values"</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Office / Environment Photography</div><div class="feat-sub">Physical location represented</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Multiple offices shown</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Client Testimonials on Website</div><div class="feat-sub">Social proof (SEC Marketing Rule 2022 now permits)</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <!-- CONTENT & SEO -->
+        <tr class="cat-row" data-cat="content">
+          <td colspan="6">Content &amp; SEO</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content">
+          <td><div class="feat-name">Regular Blog / Insights</div><div class="feat-sub">Consistent editorial content</div></td>
+          <td class="mor-cell"><span class="icon">✅</span><span class="icon-note">"Weekend Reading" blog</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Be WELLthy Blog</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">Infrequent</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">SEO-Optimized Article Titles</div><div class="feat-sub">Searchable, keyword-targeted blog headlines</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Titles not SEO-friendly</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">Podcast</div><div class="feat-sub">Audio content channel</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">"True WELLth Podcast"</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">Annual Impact / ESG Report</div><div class="feat-sub">Published client-facing impact document</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Impact Report + DEIB</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">Downloadable Resources</div><div class="feat-sub">Guides, whitepapers, checklists</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Multiple guides</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Research papers</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">Webinars / Client Events</div><div class="feat-sub">Hosted educational programming</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Regular programming</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="content" data-gap="yes">
+          <td><div class="feat-name">Awards / Press Coverage Displayed</div><div class="feat-sub">Credibility signals on website</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Not on homepage</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Prominently featured</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Press coverage section</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Awards wall</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <!-- SOCIAL MEDIA -->
+        <tr class="cat-row" data-cat="social">
+          <td colspan="6">Social Media</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="social" data-gap="yes">
+          <td><div class="feat-name">LinkedIn — Active Company Page</div><div class="feat-sub">Regular posts, follower growth</div></td>
+          <td class="mor-cell"><span class="icon">⚪</span><span class="icon-note">Exists, low activity</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">High engagement</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">967 followers</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="social" data-gap="yes">
+          <td><div class="feat-name">Instagram Presence</div><div class="feat-sub">Visual brand and culture channel</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="social" data-gap="yes">
+          <td><div class="feat-name">Facebook — Active Page</div><div class="feat-sub">Community awareness channel</div></td>
+          <td class="mor-cell"><span class="icon">⚪</span><span class="icon-note">81 likes, minimal posts</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="social" data-gap="yes">
+          <td><div class="feat-name">YouTube / Video Channel</div><div class="feat-sub">Long-form video content</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Active channel</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">❌</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="social" data-gap="yes">
+          <td><div class="feat-name">Automated Content Distribution</div><div class="feat-sub">Blog auto-posts to social channels</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <!-- LEAD GEN & AUTOMATION -->
+        <tr class="cat-row" data-cat="automation">
+          <td colspan="6">Lead Generation &amp; Automation</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Online Scheduling Tool</div><div class="feat-sub">Calendly or equivalent — no phone required</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Phone / email only</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Qualifying Prospect Intake Form</div><div class="feat-sub">Net worth selector, goals, situation</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Generic contact only</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Net worth + goals</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Email Nurture Automation</div><div class="feat-sub">Drip sequences for prospects</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Digital Client Onboarding</div><div class="feat-sub">Online new client workflow</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Automated workflow</span></td>
+          <td><span class="icon">⚪</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Entrada® platform</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">CRM Integration</div><div class="feat-sub">Website connected to client management system</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Not visible</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Newsletter Signup — Multiple Touchpoints</div><div class="feat-sub">Email capture beyond single page</div></td>
+          <td class="mor-cell"><span class="icon">⚪</span><span class="icon-note">Weekend Reading only</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Multiple signup points</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="automation" data-gap="yes">
+          <td><div class="feat-name">Compliance Content Archiving</div><div class="feat-sub">SEC Rule 204-2 digital recordkeeping</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Not visible</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">⚪</span></td>
+        </tr>
+
+        <!-- ESG & VALUES -->
+        <tr class="cat-row" data-cat="esg">
+          <td colspan="6">ESG &amp; Values Identity</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="esg">
+          <td><div class="feat-name">B-Corp Certification</div><div class="feat-sub">Verified third-party values credential</div></td>
+          <td class="mor-cell"><span class="icon">✅</span><span class="icon-note">Score: 127.2</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Best for the World®</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="esg" data-gap="yes">
+          <td><div class="feat-name">B-Corp Badge Visible on Homepage</div><div class="feat-sub">Credential surfaced prominently above the fold</div></td>
+          <td class="mor-cell"><span class="icon">❌</span><span class="icon-note">Buried on subpage</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Prominently featured</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Central to brand</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span><span class="icon-note">N/A</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="esg">
+          <td><div class="feat-name">Documented ESG Investment Policy</div><div class="feat-sub">Specific screening criteria published</div></td>
+          <td class="mor-cell"><span class="icon">✅</span><span class="icon-note">Morningstar screen</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">100% impact mandate</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="esg" data-gap="yes">
+          <td><div class="feat-name">Philanthropy Narrative with Data</div><div class="feat-sub">Public impact numbers, not just logos</div></td>
+          <td class="mor-cell"><span class="icon">⚪</span><span class="icon-note">Logos, limited narrative</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Detailed giving data</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Annual impact report</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="esg">
+          <td><div class="feat-name">Registered Benefit Corporation</div><div class="feat-sub">State-level legal B-Corp status</div></td>
+          <td class="mor-cell"><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <!-- CLIENT EXPERIENCE -->
+        <tr class="cat-row" data-cat="brand">
+          <td colspan="6">Client Experience &amp; Portal</td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand">
+          <td><div class="feat-name">Client Portal / Secure Login</div><div class="feat-sub">Online account access</div></td>
+          <td class="mor-cell"><span class="icon">✅</span><span class="icon-note">Investor360</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">myWescottVault®</span></td>
+          <td><span class="icon">✅</span></td>
+        </tr>
+
+        <tr class="feat-row" data-cat="brand" data-gap="yes">
+          <td><div class="feat-name">Proprietary Planning Tools</div><div class="feat-sub">Branded goal tracking / planning technology</div></td>
+          <td class="mor-cell"><span class="icon">❌</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">Personal CFO platform</span></td>
+          <td><span class="icon">⚪</span><span class="icon-note">Impact frameworks</span></td>
+          <td><span class="icon">✅</span><span class="icon-note">PerfectScore® tool</span></td>
+          <td><span class="icon">❌</span></td>
+        </tr>
+
+        <!-- SCORE ROW -->
+        <tr class="score-row">
+          <td>Total Score (out of 33)</td>
+          <td class="mor-score">12</td>
+          <td>29</td>
+          <td>27</td>
+          <td>24</td>
+          <td>14</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- GAPS SECTION -->
+  <div class="gaps-section">
+    <div class="gaps-eyebrow">Tribal Mischief Engagement Pillars</div>
+    <div class="gaps-title">Four Opportunity Areas for MOR</div>
+    <div class="gaps-sub">Each gap maps directly to one of Tribal Mischief's four engagement deliverables.</div>
+    <div class="gaps-grid">
+
+      <div class="gap-card">
+        <div class="gap-card-num">Pillar 01 — Automation Workflows</div>
+        <div class="gap-card-title">Zero Digital Infrastructure</div>
+        <p class="gap-card-desc">MOR has no scheduling tool, no qualifying intake form, no email nurture sequences, and no compliance archiving. Every competitor — including Sage — has more automation in place. For a 6–8 person team, this infrastructure gap is the highest-leverage fix.</p>
+        <ul class="gap-list">
+          <li>Online scheduling (Calendly) — eliminates friction on first prospect contact</li>
+          <li>Qualifying intake form with net worth / goals selector</li>
+          <li>Email drip nurture for prospects in consideration phase</li>
+          <li>Automated blog syndication to LinkedIn, Facebook, email list</li>
+          <li>Client onboarding workflow — DocuSign, welcome sequence</li>
+          <li>SEC Rule 204-2 compliance archiving (Smarsh or PageFreezer)</li>
+        </ul>
+      </div>
+
+      <div class="gap-card">
+        <div class="gap-card-num">Pillar 02 — Professional Asset Capture</div>
+        <div class="gap-card-title">No Photography or Video Anywhere</div>
+        <p class="gap-card-desc">The website has zero professional team photography, no office imagery, and no video content. Matthew Ramer's story alone — Angel Flight pilot, Civil Air Patrol Major, Forbes honoree, SAMFund director — is a compelling, completely untold film.</p>
+        <ul class="gap-list">
+          <li>Team headshots — unified lighting and art direction for all staff</li>
+          <li>Group and environmental photography at Penn Square office</li>
+          <li>Founder story video — 2–3 minutes, homepage hero asset</li>
+          <li>Philanthropy documentation — Angel Flights, volunteer work on film</li>
+          <li>Client-type lifestyle imagery — compliance-appropriate scenes</li>
+        </ul>
+      </div>
+
+      <div class="gap-card">
+        <div class="gap-card-num">Pillar 03 — Brand Guideline Development</div>
+        <div class="gap-card-title">No Ownable Brand Identity</div>
+        <p class="gap-card-desc">MOR has no brand system, no ownable tagline, and no consistent visual language. The B-Corp identity — the firm's single strongest differentiator — is buried on a subpage. Brighton Jones owns "Live a Richer Life." Wescott owns "Life-Minded Wealth®." MOR needs an equivalent.</p>
+        <ul class="gap-list">
+          <li>Brand positioning statement built from the Triple Bottom Line</li>
+          <li>Visual identity — color, typography, photography style, iconography</li>
+          <li>B-Corp design integration — woven into visual DNA, not a badge</li>
+          <li>Voice and tone guidelines codifying the "Weekend Reading" register</li>
+          <li>Compliance-ready templates designed for disclosure from day one</li>
+        </ul>
+      </div>
+
+      <div class="gap-card">
+        <div class="gap-card-num">Pillar 04 — Website Reconstruction</div>
+        <div class="gap-card-title">7-Year-Old Wix Site, Invisible to Search</div>
+        <p class="gap-card-desc">MOR does not appear in top results for "ESG wealth management Philadelphia," "B-Corp financial advisor," or "socially responsible investing Philadelphia." The © 2019 Wix site has no SEO architecture, no lead capture, and references outdated B-Corp statistics. A full rebuild is required.</p>
+        <ul class="gap-list">
+          <li>Platform migration: Wix → WordPress or Webflow</li>
+          <li>Homepage with hero video, brand promise, B-Corp above the fold</li>
+          <li>Expanded service pages with ESG/SRI differentiation per service</li>
+          <li>Redesigned Weekend Reading blog with SEO-optimized structure</li>
+          <li>Testimonials section — permitted under SEC Marketing Rule (2022)</li>
+          <li>Scheduling + intake on Contact — frictionless first step</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <span>Tribal Mischief — Strategic Amplification · April 2026</span>
+    <span>MOR Wealth Management Competitive Analysis · Confidential</span>
+  </div>
+
+</div>
+
+<script>
+  function filterTable(cat) {
+    // Update button states
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const rows = document.querySelectorAll('tr.feat-row');
+    const catRows = document.querySelectorAll('tr.cat-row');
+
+    rows.forEach(row => {
+      const rowCat = row.getAttribute('data-cat');
+      const isGap = row.getAttribute('data-gap') === 'yes';
+
+      if (cat === 'all') {
+        row.classList.remove('hidden');
+      } else if (cat === 'gap') {
+        row.classList.toggle('hidden', !isGap);
+      } else {
+        row.classList.toggle('hidden', rowCat !== cat);
+      }
+    });
+
+    // Show/hide category header rows
+    catRows.forEach(catRow => {
+      const thisCat = catRow.getAttribute('data-cat');
+      if (cat === 'all') {
+        catRow.classList.remove('hidden');
+      } else if (cat === 'gap') {
+        // Check if any visible gap row follows this cat row
+        let next = catRow.nextElementSibling;
+        let hasVisible = false;
+        while (next && !next.classList.contains('cat-row') && !next.classList.contains('score-row')) {
+          if (!next.classList.contains('hidden')) { hasVisible = true; break; }
+          next = next.nextElementSibling;
+        }
+        catRow.classList.toggle('hidden', !hasVisible);
+      } else {
+        catRow.classList.toggle('hidden', thisCat !== cat);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
